@@ -2,7 +2,7 @@
 """招聘站点爬虫集合。每个站点暴露 fetch() -> list[Announcement]。
 新增站点：在本目录加一个模块并在 SITES 注册即可。
 """
-from . import bank, chnenergy, govportal, hhpta, hlbrrc, impta, railway, tobacco
+from . import chnenergy, govportal, hhpta, hlbrrc, impta, railway, tobacco
 from .base import Announcement
 
 # (站点显示名, 抓取函数)
@@ -21,7 +21,6 @@ SITES = [
     ("乌兰察布人事考试", govportal.fetch_wulanchabu),
     ("乌海市人社局", govportal.fetch_wuhai),
     ("满洲里市人民政府", govportal.fetch_manzhouli),
-    ("银行招聘网", bank.fetch),
     ("中国烟草", tobacco.fetch),
     ("国家能源集团", chnenergy.fetch),
     ("中国铁路人才招聘网", railway.fetch),

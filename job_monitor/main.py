@@ -10,6 +10,7 @@ from datetime import date
 
 from .config import CFG
 from . import dedup
+from . import filter
 from . import notifier
 from .sites import fetch_all
 
@@ -38,6 +39,16 @@ def main():
 
     items = fetch_all()
     print(f"共抓取原始公告：{len(items)} 条")
+
+    # 只保留「招聘机会公告」，过滤掉笔试/面试/成绩/公示等过程通知与资讯文章：
+    # 1) 粗筛：列表页标题常被截断为 "..."，尾部关键词丢失，先放过疑似招聘的
+    items = [i for i in items if filter.is_job_ad(i.title)]
+    # 2) 补全被截断的标题（抓详情页 <title>），best-effort
+    filter.enrich_titles(items)
+    # 3) 精筛：用完整标题剔除漏网的过程通知（资格复审/总成绩/体检/加试…）
+    after = len(items)
+    items = [i for i in items if filter.is_job_ad(i.title)]
+    print(f"招聘信息过滤：{after} → {len(items)} 条（仅保留招聘机会公告）")
 
     news = dedup.filter_new(seen, items, CFG.RECENT_DAYS, CFG.MAX_ITEMS)
     print(f"新增（近 {CFG.RECENT_DAYS} 天且未推送）：{len(news)} 条")

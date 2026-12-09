@@ -16,6 +16,7 @@ import urllib3
 from urllib.parse import urljoin, urlparse
 
 from .base import Announcement
+from ..filter import is_job_ad
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -94,9 +95,8 @@ def _clean_title(raw: str) -> str:
 
 
 def _is_job(title: str) -> bool:
-    if any(k in title for k in NOISE_KW):
-        return False
-    return any(k in title for k in JOB_KW)
+    # 统一委托给 job_monitor.filter.is_job_ad（单一真相源，所有站规则一致）
+    return is_job_ad(title)
 
 
 def _get(url: str):
